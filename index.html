@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scommetti?</title>
+
+  <style>
+    :root{
+      --bg:#0c0c0d;
+      --card:#141416;
+      --line:#2a2a30;
+      --text:#f3f3f3;
+      --muted:#b8b8bf;
+      --accent:#ff9f1c; /* accento */
+      --btn:#1f1f23;
+      --btnH:#2b2b31;
+    }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      background:
+        radial-gradient(900px 500px at 50% 10%, #1d1d24 0%, transparent 60%),
+        var(--bg);
+      color:var(--text);
+      font-family: Arial, sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .app{
+      width:min(760px, 100%);
+      background:linear-gradient(180deg, #17171b 0%, var(--card) 100%);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:20px 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.5);
+    }
+
+    h1{ margin:0 0 6px 0; font-size:28px; }
+
+    .sub{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+      gap:12px;
+    }
+
+    .lang button{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#121216;
+      color:var(--muted);
+      cursor:pointer;
+    }
+
+    .lang button.active{
+      color:var(--accent);
+      border-color:var(--accent);
+      background:#1e1e24;
+    }
+
+    .row{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+
+    button{
+      border:1px solid var(--line);
+      background:var(--btn);
+      color:var(--text);
+      padding:14px 16px;
+      border-radius:16px;
+      font-size:15px;
+      cursor:pointer;
+      transition:.12s ease;
+      flex:1 1 220px;
+    }
+
+    button:hover{
+      background:var(--btnH);
+      transform:translateY(-1px);
+      border-color:var(--accent);
+    }
+
+    button:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .tools{ display:flex; gap:10px; margin-top:12px; }
+    .tools button{ flex:1 1 160px; font-size:14px; padding:12px 14px; }
+
+    #output{
+      margin-top:12px;
+      padding:18px 16px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      background:#101012;
+      min-height:110px;
+      white-space:pre-wrap;
+      line-height:1.55;
+      font-size:17px;
+      opacity:0;
+      transform: translateY(4px);
+      transition: .18s ease;
+    }
+
+    #output.show{
+      opacity:1;
+      transform: translateY(0);
+      box-shadow: 0 0 18px rgba(255,159,28,.15); /* glow */
+    }
+
+    .share{
+      margin-top:10px;
+      text-align:right;
+    }
+
+    .share button{
+      font-size:13px;
+      padding:8px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#121216;
+      color:var(--muted);
+      cursor:pointer;
+    }
+
+    .share button:hover{
+      color:var(--accent);
+      border-color:var(--accent);
+      background:#17171d;
+      transform:none;
+    }
+
+    .lock{
+      margin-top:14px;
+      padding:14px 16px;
+      border-radius:16px;
+      border:1px solid #3a3030;
+      background:#140f0f;
+      color:#f0dede;
+      display:none;
+      font-size:13px;
+      white-space:pre-wrap;
+      line-height:1.45;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="top">
+      <h1>Scommetti?</h1>
+      <div class="lang">
+        <button id="btnIT" class="active" onclick="setLang('it')">IT</button>
+        <button id="btnEN" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+
+    <div class="sub" id="subtitle">Una frase. Una botta. Poi stop. (1 gratis al giorno)</div>
+
+    <div class="row">
+      <button id="btnRidi" onclick="mostra('ridi')">😂 Fammi ridere</button>
+      <button id="btnPiangi" onclick="mostra('piangi')">😢 Fammi piangere</button>
+    </div>
+
+    <div class="tools">
+      <button onclick="ancora()">🔁 Ancora</button>
+      <button onclick="cambia()">🔀 Cambia</button>
+      <button onclick="resetAll()">♻️ Reset</button>
+    </div>
+
+    <div id="output"></div>
+
+    <div class="share">
+      <button onclick="condividi()">📤 Condividi</button>
+    </div>
+
+    <div id="lockBox" class="lock"></div>
+  </div>
+
+  <script>
+    let LANG = "it";
+
+    const TESTI = {
+      it: {
+        ridi: [
+          "Non sei in ritardo.\nSei nel punto in cui gli altri iniziano a vederti.\nE appena ti vedono, ti viene da tirare il freno.",
+          "Se fossi perso, non ti farebbe male niente.\nA te invece sì.\nEd è per questo che non tutti ti sopportano.",
+          "Non devi diventare migliore.\nDevi smettere di trattarti come un progetto da aggiustare.\nQuando ti lasci in pace, respiri. E ridi."
+        ],
+        piangi: [
+          "Non è il fallimento che ti spaventa.\nÈ accorgerti che il tempo è passato\nmentre restavi dentro qualcosa che non era la tua vita.",
+          "Ti consumi non per il lavoro,\nma perché ogni ora ti chiede:\n“È davvero qui che vuoi stare?”",
+          "Non fa male cadere.\nFa male restare in piedi\nquando dentro sei già a pezzi."
+        ],
+        sub: "Una frase. Una botta. Poi stop. (1 gratis al giorno)",
+        lock: "Stop per oggi.\nHai già usato la tua esperienza gratuita.\n\nDomani si riapre.",
+        copied: "Testo copiato. Mandalo a chi vuoi."
+      },
+
+      en: {
+        ridi: [
+          "You’re not late.\nYou’re at the point where people start noticing you.\nAnd the moment they do, you hit the brakes.",
+          "If you were lost, nothing would hurt.\nBut it does.\nAnd that’s why not everyone can stand you.",
+          "You don’t need to become better.\nYou need to stop treating yourself like something to fix.\nWhen you leave yourself alone, you breathe. And you laugh."
+        ],
+        piangi: [
+          "It’s not failure that scares you.\nIt’s realizing time has passed\nwhile you stayed inside something that wasn’t your life.",
+          "You’re not wearing out because of the work,\nbut because every hour asks:\n“Is this really where you want to be?”",
+          "Falling doesn’t hurt the most.\nWhat hurts is staying upright\nwhen inside you’re already in pieces."
+        ],
+        sub: "One line. One hit. Then stop. (1 free per day)",
+        lock: "That’s it for today.\nYou’ve used your free experience.\n\nCome back tomorrow.",
+        copied: "Copied. Send it to whoever you want."
+      }
+    };
+
+    function setLang(l){
+      LANG = l;
+      document.getElementById("btnIT").classList.toggle("active", l==="it");
+      document.getElementById("btnEN").classList.toggle("active", l==="en");
+      document.getElementById("subtitle").innerText = TESTI[LANG].sub;
+      resetAll();
+    }
+
+    function todayKey(){
+      const d = new Date();
+      return `free_${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+    function usedToday(){ return localStorage.getItem(todayKey())==="1"; }
+    function markUsed(){ localStorage.setItem(todayKey(),"1"); }
+
+    let ultimaModalita = null;
+
+    function nextText(tipo){
+      const key = `livello_${LANG}_${tipo}`;
+      let lvl = parseInt(localStorage.getItem(key) || "0", 10);
+      lvl = (lvl + 1) % 3;
+      localStorage.setItem(key, String(lvl));
+      return TESTI[LANG][tipo][lvl];
+    }
+
+    function mostra(tipo){
+      if (usedToday()) { lockUI(); return; }
+      markUsed();
+      ultimaModalita = tipo;
+
+      const out = document.getElementById("output");
+      out.classList.remove("show");
+      out.innerText = nextText(tipo);
+      requestAnimationFrame(()=> out.classList.add("show"));
+
+      lockUI();
+    }
+
+    function ancora(){
+      if (!ultimaModalita) return;
+      if (usedToday()) { lockUI(); return; }
+      mostra(ultimaModalita);
+    }
+
+    function cambia(){
+      const next = !ultimaModalita ? "ridi" : (ultimaModalita === "ridi" ? "piangi" : "ridi");
+      if (usedToday()) { lockUI(); return; }
+      mostra(next);
+    }
+
+    function resetAll(){
+      document.getElementById("output").innerText = "";
+      document.getElementById("output").classList.remove("show");
+      document.getElementById("lockBox").style.display = "none";
+      ultimaModalita = null;
+    }
+
+    function lockUI(){
+      document.getElementById("btnRidi").disabled = true;
+      document.getElementById("btnPiangi").disabled = true;
+      const box = document.getElementById("lockBox");
+      box.style.display = "block";
+      box.innerText = TESTI[LANG].lock;
+    }
+
+    function condividi(){
+      const text = document.getElementById("output").innerText;
+      if (!text) return;
+
+      const shareText = text + "\n\n👉 Scommetti?";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => {
+          alert(TESTI[LANG].copied);
+        }).catch(() => {
+          fallbackCopy(shareText);
+        });
+      } else {
+        fallbackCopy(shareText);
+      }
+    }
+
+    function fallbackCopy(text){
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert(TESTI[LANG].copied);
+    }
+
+    if (usedToday()) lockUI();
+  </script>
+</body>
+</html>
