@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Bet / Scommetti</title>
 
-  <!-- UMAMI: incolla qui il tuo script (se lo usi) -->
-  <!-- ESEMPIO:
+  <!-- UMAMI: incolla qui il tuo script quando vuoi -->
+  <!--
   <script async src="https://analytics.umami.is/script.js" data-website-id="YOUR-WEBSITE-ID"></script>
   -->
 
@@ -28,7 +28,6 @@
     button:hover{background:#333;}
     .small{font-size:14px; color:#aaa; margin-top:14px;}
     .line{line-height:1.5; font-size:20px;}
-    code{color:#ddd;}
   </style>
 </head>
 
@@ -54,18 +53,217 @@
   </div>
 
 <script>
-/** ====== CONFIG ====== **/
-const FILES = {
-  ridi: "ridi.json",
-  piangi: "piangi.json"
-};
+/** ========= CONTENUTO (ORIGINALE) ========= **/
+const RIDI = [
+  "Non sei in ritardo. Sei nel punto in cui la tua scusa preferita smette di funzionare.",
+  "Procrastini con dignità: la fai sembrare strategia.",
+  "Hai così tante idee che la tua lista cose-da-fare ha bisogno di una terapia.",
+  "Ti stressi per cose che non esistono ancora. Visionario.",
+  "La tua disciplina è come il Wi-Fi: va e viene, ma ci credi sempre.",
+  "Se avessi la stessa energia che metti nel pensare, saresti già in pensione.",
+  "Ogni volta che dici “solo un attimo”, passa un’era geologica.",
+  "Non sei pigro: stai solo caricando… al 3%.",
+  "Hai due modalità: “tutto” e “niente”. Mai “normale”.",
+  "Il tuo piano A è ottimo. È il piano “fare” che fa il timido.",
+  "Sei bravissimo a iniziare. È la seconda metà che ti ghosta.",
+  "Tu non fai multitasking: fai multistress.",
+  "La tua mente corre. Tu la insegui con le ciabatte.",
+  "Quando ti rilassi, ti senti in colpa. Geniale.",
+  "Hai un talento: trasformare un minuto in un problema da tre ore.",
+  "Il tuo “domani” è un posto molto affollato.",
+  "Se l’ansia pagasse l’affitto, avresti tre case.",
+  "Sei più severo con te di quanto lo sarebbe un nemico serio.",
+  "Ti serve meno controllo e più “ok, ci provo”.",
+  "Hai una voce in testa che commenta tutto. Mettila in muto.",
+  "Tu vuoi certezze. La vita ti manda aggiornamenti senza changelog.",
+  "Non ti manca motivazione. Ti manca pace.",
+  "Se essere “in progress” fosse un lavoro, saresti CEO.",
+  "Hai la capacità di fare del caos un metodo. A volte.",
+  "Ti tratti come un progetto da aggiustare. E poi ti stupisci se sei stanco.",
+  "La tua costanza: apri 18 tab e chiudi la giornata.",
+  "Ogni tanto ti serve solo un reset. Non una rivoluzione.",
+  "Sei uno che parte lento. Poi parte. E lì la gente si spaventa.",
+  "Ti giudichi mentre stai facendo. È come correre con un freno a mano.",
+  "A volte sei così serio che persino il caffè ti guarda male.",
+  "Il tuo problema non è partire: è smettere di giudicarti mentre parti.",
+  "Hai l’ansia da prestazione anche quando non ti guarda nessuno.",
+  "Sei stanco? No: sei in modalità “resistenza” da troppo.",
+  "Hai una relazione tossica con la perfezione: vi lasciate e vi riscrivete.",
+  "Quando dici “mi organizzo”, qualcuno lassù ride.",
+  "Non è che sei confuso: è che vedi troppe possibilità insieme.",
+  "Tu non perdi tempo: lo collezioni.",
+  "La cosa più costante nella tua vita? Il “dai, domani”.",
+  "Se ti dessero un euro per ogni “devo”, saresti ricco e comunque stressato.",
+  "Il tuo superpotere: pensare a tutto. Il tuo nemico: fare una cosa.",
+  "Sei bravo. È che non ti fai mai il complimento giusto.",
+  "Non devi diventare migliore. Devi smettere di trattarti come un guasto.",
+  "A volte ti manca solo il permesso di essere umano.",
+  "Quando non ti giudichi, diventi leggero. E lì scappa la risata.",
+  "La tua energia sociale: 100% o 1%. Mai 42%.",
+  "Hai il talento di trasformare una notifica in un film.",
+  "La tua produttività oggi? Altissima… nei pensieri.",
+  "Il problema non è che non riesci: è che vuoi farlo perfetto al primo colpo.",
+  "Ti dai obiettivi enormi e poi ti rimproveri perché respiri.",
+  "Tu vuoi finire tutto. La vita vuole che tu viva anche nel mezzo.",
+  "Hai bisogno di una pausa dalla tua testa.",
+  "Sei uno che si carica con la pressione e poi si lamenta della pressione.",
+  "Il tuo cervello fa brainstorming anche quando vorresti dormire.",
+  "Sei capace di fare miracoli… dopo 3 crisi inutili.",
+  "A volte ti serve solo scegliere, non capire tutto.",
+  "Non sei indeciso: sei troppo rispettoso di ogni opzione.",
+  "Il tuo “non è abbastanza” è diventato un’abitudine. Non è verità.",
+  "Ti chiedi se puoi farlo. È lì che perdi energia.",
+  "Quando smetti di dimostrare, respiri. E ridi.",
+  "Non ti serve una svolta: ti serve smettere di prenderti a schiaffi.",
+  "Sei bravo a vedere i problemi. Prova a vedere anche i progressi.",
+  "Tu non vuoi un tutorial. Vuoi un attimo di silenzio.",
+  "La tua calma arriva sempre… quando è tardi. Ma arriva.",
+  "Non è pigrizia: è sovraccarico con un cappotto di colpa.",
+  "Hai una mente veloce con un corpo che chiede tregua. Pareggio.",
+  "Se ti parlassi come parli a te, ti bloccheresti.",
+  "Ogni volta che dici “solo un’altra cosa”, ne nascono cinque.",
+  "Il tuo senso di colpa è molto motivato. Tu meno.",
+  "A volte sei stanco di te. È normalissimo.",
+  "Ti serve meno strategia e più “faccio un passo”.",
+  "La tua serietà merita una risata ogni tanto.",
+  "Tu non sei rotto: sei solo troppo pieno.",
+  "Sei capace di essere gentile con tutti, tranne che con te.",
+  "Hai paura di essere visto. Eppure eccoti qui.",
+  "La tua paura preferita? “E se poi non valeva?”",
+  "Sei uno che sente tanto e poi finge di essere pratico.",
+  "Quando ti dai pace, smetti di scappare.",
+  "Il tuo problema non è la vita: è la tua modalità “allarme”.",
+  "Stai facendo più di quanto ti concedi di vedere.",
+  "Il mondo non ti chiede perfezione. Tu sì.",
+  "Se ti trattassi come un amico, saresti già più avanti.",
+  "Non devi vincere oggi. Devi solo non sabotarti.",
+  "A volte ti basta premere un tasto e basta.",
+  "Sei uno che corre dentro. Fuori sembra fermo.",
+  "La tua forza è reale. Il tuo metro è crudele.",
+  "Non ti manca talento. Ti manca tregua.",
+  "Sei stanco di dimostrare. È un ottimo inizio.",
+  "Hai l’abitudine di chiederti se stai facendo abbastanza. Spoiler: sì.",
+  "Ogni tanto il tuo cervello merita ferie.",
+  "Tu non sei “troppo”. Sei solo vivo.",
+  "Se oggi non cambi il mondo, almeno non insultarti.",
+  "Non devi sistemare tutto: devi solo premere un tasto.",
+  "Sei nel punto in cui inizi a farti notare. Ed è lì che ti viene voglia di frenare.",
+  "Quando ti lasci in pace, respiri. E ridi.",
+  "La tua testa fa rumore. Questa app è il tasto mute.",
+  "Non scorrere. Scommetti.",
+  "Qui non si risolve niente: si respira un attimo.",
+  "Sei più vicino di quanto ti sembra. È solo che non te lo concedi."
+];
 
-/** ====== STATE ====== **/
-let BANK = { ridi: [], piangi: [] }; // frasi caricate
-let DECK = { ridi: [], piangi: [] }; // indici mescolati
-let IDX  = { ridi: 0,  piangi: 0 };  // cursore nel deck
+const PIANGI = [
+  "Non fa male cadere. Fa male restare in piedi quando dentro sei già a pezzi.",
+  "Ti consumi non per il lavoro, ma per il dubbio che tutto questo stia passando senza peso.",
+  "Non è il fallimento che ti spaventa. È accorgerti tardi che eri già dentro.",
+  "La stanchezza peggiore è quella che non puoi raccontare senza sembrare esagerato.",
+  "A volte non serve una soluzione. Serve che qualcuno non ti riduca a “dai, passa”.",
+  "Il punto non è che ti manca tempo. È che ti manca respiro dentro al tempo.",
+  "Ti senti in colpa anche quando ti fermi. Come se riposare fosse un debito.",
+  "Ti pesa non ciò che fai, ma ciò che senti mentre lo fai.",
+  "Non ti fa male un no. Ti fa male il silenzio che sembra un giudizio.",
+  "La parte dura è sembrare ok quando dentro stai solo reggendo.",
+  "Non è tristezza: è saturazione.",
+  "Sei stanco di essere forte nel modo sbagliato.",
+  "Ti spaventa l’idea di aver dato tanto… e non essere stato visto.",
+  "Non ti manca la strada: ti manca la conferma che valga il viaggio.",
+  "A volte ti senti lento. In realtà sei solo pieno.",
+  "Hai paura di “sprecarla”, la vita. E per questo non la vivi mai tranquillo.",
+  "Non è che non riesci. È che ti sei stancato di reggere tutto da solo.",
+  "Ti fa male l’idea che il meglio possa essere già passato mentre eri occupato a resistere.",
+  "Non sei fragile. Sei esaurito da troppo tempo senza accorgertene.",
+  "Ti stai chiedendo se conta. È lì che tremi.",
+  "Quando ti fermi, senti tutto. E allora vorresti ripartire subito.",
+  "Non vuoi attenzione. Vuoi riconoscimento.",
+  "La fatica vera è non poter mollare mai la presa.",
+  "Ti spaventa l’idea di arrivare in fondo e non sentirti diverso.",
+  "A volte vorresti solo che il mondo smettesse di chiederti “come va”.",
+  "Ti pesa l’obbligo di essere sempre “a posto”.",
+  "Non è il problema. È il modo in cui ti parla mentre lo porti.",
+  "Hai imparato a sorridere in anticipo, per non dover spiegare dopo.",
+  "Ti manca un posto dove non devi dimostrare niente.",
+  "Ti fa male la distanza tra ciò che senti e ciò che riesci a dire.",
+  "Non è che ti arrendi. È che ti stai proteggendo.",
+  "A volte non vuoi cambiare. Vuoi riposare senza vergogna.",
+  "Hai paura che nessuno capisca quanto sei stanco. E magari è vero.",
+  "Non ti fa paura l’errore. Ti fa paura il tempo che se ne va mentre ci pensi.",
+  "Ti sei tenuto in piedi così tanto che ora non sai più come ci si siede.",
+  "Ti fa male l’idea di essere “troppo” per chi vive spento.",
+  "Non è che non sei felice. È che non ti concedi di esserlo.",
+  "Ti senti in colpa per i sogni, come se fossero pretese.",
+  "A volte ti manca solo una cosa: essere accolto come sei, adesso.",
+  "Non è il vuoto. È il peso di tutto quello che hai riempito per non sentirlo.",
+  "Ti fa male non poterti permettere un giorno “normale”.",
+  "Non ti serve una vittoria. Ti serve pace.",
+  "Il problema non è perdere. È non sapere se stai vivendo davvero.",
+  "Ti stai giudicando mentre soffri. È crudele, e lo fai spesso.",
+  "Ti manca una prova che il tempo non ti sta scappando di mano.",
+  "Ti senti in ritardo non per i risultati, ma per te stesso.",
+  "Non è che non ti ami. È che non ti lasci in pace.",
+  "A volte piangi perché finalmente smetti di trattenere.",
+  "Non è debolezza. È la tua umanità che bussa.",
+  "Se oggi ti commuovi, non è perché sei rotto. È perché sei vivo.",
+  "A volte ti pesa la speranza: perché ti chiede di crederci ancora.",
+  "Ti stanchi di spiegare. E allora fai silenzio.",
+  "Non è il lavoro. È la sensazione di essere sostituibile.",
+  "Ti pesa non avere un posto dove appoggiarti senza giustificarti.",
+  "Quando dici “va tutto bene”, spesso stai solo stringendo i denti.",
+  "La vergogna non fa rumore, ma consuma.",
+  "Ti manca essere capito senza dover essere bravo a raccontarti.",
+  "Non ti serve una risposta. Ti serve non sentirti solo nella domanda.",
+  "Ti pesa la parte che nessuno vede, ma che tu reggi ogni giorno.",
+  "Il dolore più strano è sentirti forte e stanco insieme.",
+  "Ti spaventa l’idea che la vita stia andando avanti senza di te.",
+  "A volte non ti manca qualcosa: ti manca qualcuno che resti.",
+  "Non è che non vuoi. È che non ce la fai sempre.",
+  "Ti pesa la sensazione che devi meritarti anche il riposo.",
+  "Ti manca un “bravo” che non sia un premio ma un riconoscimento.",
+  "Ti senti in colpa per quello che non controlli. È ingiusto.",
+  "Non è tristezza. È bisogno di tregua.",
+  "A volte ti fa male anche ciò che ti piace, perché ti ricorda che ci tieni.",
+  "Ti pesa la paura di non essere abbastanza, anche quando lo sei.",
+  "Ti manca un posto dove essere lento senza essere giudicato.",
+  "Il tempo fa paura quando lo vivi come un giudice.",
+  "Ti spaventa l’idea che nessuno noterà la fatica che hai fatto.",
+  "Non ti pesa la salita: ti pesa farla sempre da solo.",
+  "A volte hai bisogno di piangere perché il corpo sta facendo pulizia.",
+  "Non è debolezza. È regolazione.",
+  "Ti pesa il confronto con chi sembra andare avanti senza fatica.",
+  "Ti senti “tardi” anche quando sei presente. È questo che fa male.",
+  "Ti fa male non sapere se stai scegliendo bene, quindi non scegli mai.",
+  "A volte ti serve solo che qualcuno ti dica: “ci sta”.",
+  "Ti pesa dover essere “razionale” quando sei solo umano.",
+  "Non è che sei troppo sensibile: è che hai ancora sensibilità.",
+  "Ti fa male sentirti in pausa mentre il mondo corre.",
+  "Ti pesa l’idea di deludere. Anche se nessuno te l’ha chiesto.",
+  "A volte vorresti solo smettere di essere performante.",
+  "Ti manca un punto fermo che non sia un dovere.",
+  "Non è il futuro che ti spaventa: è la tua stanchezza nel portarlo.",
+  "Ti pesa non poter dire: “oggi no”.",
+  "Ti manca la leggerezza, non la vittoria.",
+  "A volte ti fa male proprio perché ci tieni davvero.",
+  "Non è che non vuoi stare bene. È che non ti fidi ancora.",
+  "Ti pesa pensare che devi farcela sempre.",
+  "Ti fa male sentirti invisibile nel tuo sforzo.",
+  "A volte il cuore è pieno e la bocca è vuota.",
+  "Ti pesa dover essere “forte” anche quando non te lo senti.",
+  "Non sei rotto. Sei stanco. E nessuno te l’ha insegnato a dire.",
+  "Ti manca sentirti al sicuro mentre non controlli tutto.",
+  "A volte piangi perché finalmente ti concedi di esistere.",
+  "Non è che non hai speranza. È che sei stanco di sperare da solo.",
+  "Ti fa male il pensiero: “e se non cambia mai?”.",
+  "Ti pesa la pressione di dover recuperare tutto.",
+  "Ti pesa sentirti sempre in ritardo sulla tua stessa vita.",
+  "Non è che non sei capace. È che non puoi fare tutto da solo."
+];
 
-/** ====== UTIL ====== **/
+/** ========= MECCANICA (NO-REPEAT) ========= **/
+let DECK = { ridi: [], piangi: [] };
+let IDX  = { ridi: 0,  piangi: 0 };
+
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -75,82 +273,41 @@ function shuffle(arr){
   return a;
 }
 
-function escapeHtml(s){
-  return String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-}
-
 function track(name){
-  // Umami (se presente)
   if (window.umami && typeof window.umami.track === "function") {
     window.umami.track(name);
   }
 }
 
-/** ====== PERSISTENZA LEGGERA (sessione) ======
- *  Così non riparte da zero se ricarichi.
- */
-function saveSession(){
-  sessionStorage.setItem("DECK_ridi", JSON.stringify(DECK.ridi));
-  sessionStorage.setItem("DECK_piangi", JSON.stringify(DECK.piangi));
-  sessionStorage.setItem("IDX_ridi", String(IDX.ridi));
-  sessionStorage.setItem("IDX_piangi", String(IDX.piangi));
-}
-
-function loadSession(){
-  try {
-    const dr = sessionStorage.getItem("DECK_ridi");
-    const dp = sessionStorage.getItem("DECK_piangi");
-    const ir = sessionStorage.getItem("IDX_ridi");
-    const ip = sessionStorage.getItem("IDX_piangi");
-    if (dr) DECK.ridi = JSON.parse(dr);
-    if (dp) DECK.piangi = JSON.parse(dp);
-    if (ir) IDX.ridi = parseInt(ir, 10) || 0;
-    if (ip) IDX.piangi = parseInt(ip, 10) || 0;
-  } catch(e) {}
-}
-
-/** ====== CARICAMENTO JSON ====== **/
-async function loadJson(tipo){
-  // cache-bust per GitHub Pages (evita vecchi file in cache)
-  const url = FILES[tipo] + "?v=" + Date.now();
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error("Impossibile caricare " + FILES[tipo] + " (HTTP " + res.status + ")");
-  const data = await res.json();
-
-  if (!Array.isArray(data)) throw new Error(FILES[tipo] + " non è un array JSON.");
-  const cleaned = data
-    .map(x => (typeof x === "string" ? x.trim() : ""))
-    .filter(x => x.length > 0);
-
-  if (cleaned.length === 0) throw new Error(FILES[tipo] + " è vuoto.");
-  return cleaned;
-}
-
-/** ====== NO-REPEAT ====== **/
 function ensureDeck(tipo){
-  const list = BANK[tipo];
-  if (!DECK[tipo].length || IDX[tipo] >= DECK[tipo].length) {
-    DECK[tipo] = shuffle(list.map((_, i) => i));
+  const list = (tipo==="ridi") ? RIDI : PIANGI;
+  if(!DECK[tipo].length || IDX[tipo] >= DECK[tipo].length){
+    DECK[tipo] = shuffle(list.map((_,i)=>i));
     IDX[tipo] = 0;
   }
 }
 
 function nextPhrase(tipo){
   ensureDeck(tipo);
+  const list = (tipo==="ridi") ? RIDI : PIANGI;
   const i = DECK[tipo][IDX[tipo]];
   IDX[tipo] += 1;
-  saveSession();
-  return BANK[tipo][i];
+  return list[i];
 }
 
-/** ====== RENDER ====== **/
+function esc(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;");
+}
+
 function renderPhrase(tipo, phrase){
-  const safe = escapeHtml(phrase);
-  const other = (tipo === "ridi") ? "piangi" : "ridi";
-  const otherEmoji = (tipo === "ridi") ? "😢" : "😂";
+  const other = (tipo==="ridi") ? "piangi" : "ridi";
+  const otherEmoji = (tipo==="ridi") ? "😢" : "😂";
 
   document.getElementById("app").innerHTML = `
-    <div class="line">${safe}</div>
+    <div class="line">${esc(phrase)}</div>
     <div style="margin-top:18px;">
       <button id="btnAgain" type="button">Ancora</button>
       <button id="btnSwitch" type="button">${otherEmoji}</button>
@@ -175,37 +332,9 @@ function start(tipo){
   renderPhrase(tipo, nextPhrase(tipo));
 }
 
-/** ====== INIT ====== **/
-async function init(){
-  loadSession();
-
-  try {
-    const [ridi, piangi] = await Promise.all([loadJson("ridi"), loadJson("piangi")]);
-    BANK.ridi = ridi;
-    BANK.piangi = piangi;
-
-    // se deck salvato è incompatibile (diversa lunghezza) lo resettiamo
-    if (DECK.ridi.length !== BANK.ridi.length) { DECK.ridi = []; IDX.ridi = 0; }
-    if (DECK.piangi.length !== BANK.piangi.length) { DECK.piangi = []; IDX.piangi = 0; }
-
-    // attacca i bottoni iniziali
-    document.getElementById("btnRidi").onclick = () => start("ridi");
-    document.getElementById("btnPiangi").onclick = () => start("piangi");
-
-    track("view_home");
-  } catch (e) {
-    document.getElementById("app").innerHTML = `
-      <div class="line">
-        <strong>Errore caricamento frasi.</strong><br><br>
-        ${escapeHtml(e.message || String(e))}<br><br>
-        Controlla che <code>ridi.json</code> e <code>piangi.json</code> siano nella stessa cartella di <code>index.html</code>.
-      </div>
-      <div class="small">Poi ricarica la pagina.</div>
-    `;
-  }
-}
-
-init();
+document.getElementById("btnRidi").onclick = () => start("ridi");
+document.getElementById("btnPiangi").onclick = () => start("piangi");
+track("view_home");
 </script>
 
 </body>
