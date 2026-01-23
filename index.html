@@ -13,22 +13,22 @@
   <style>
     :root{
       --bg:#0f0f10;
-      --card:#141416;
       --text:#eaeaea;
       --muted:#a6a6a6;
-
       --hot:#ff9a3c;   /* 😂 */
       --cold:#6aa8ff;  /* 😢 */
-
-      --glow: rgba(255,154,60,.18);
-      --glow2: rgba(106,168,255,.18);
+      --glowHot: rgba(255,154,60,.18);
+      --glowCold: rgba(106,168,255,.18);
+      --card: rgba(20,20,22,.78);
+      --border: rgba(255,255,255,.12);
     }
 
     body{
       margin:0; padding:0;
-      background: radial-gradient(1200px 700px at 50% 30%, rgba(255,255,255,.06), transparent 60%),
-                  radial-gradient(900px 600px at 40% 80%, rgba(255,255,255,.03), transparent 55%),
-                  var(--bg);
+      background:
+        radial-gradient(1200px 700px at 50% 30%, rgba(255,255,255,.06), transparent 60%),
+        radial-gradient(900px 600px at 40% 80%, rgba(255,255,255,.03), transparent 55%),
+        var(--bg);
       color:var(--text);
       font-family:Arial, sans-serif;
       min-height:100vh;
@@ -43,25 +43,81 @@
     .pulse{
       position:fixed; inset:-40px;
       pointer-events:none;
-      background:
-        radial-gradient(800px 500px at 50% 30%, var(--glow), transparent 55%),
-        radial-gradient(700px 450px at 50% 80%, rgba(255,255,255,.05), transparent 60%);
       opacity:0;
-      transform:scale(0.98);
+      transform:scale(0.985);
       transition:opacity .25s ease, transform .25s ease, filter .25s ease;
       filter: blur(0px);
+      background:
+        radial-gradient(800px 500px at 50% 30%, var(--glowHot), transparent 55%),
+        radial-gradient(700px 450px at 50% 80%, rgba(255,255,255,.05), transparent 60%);
+    }
+    .pulse.cold{
+      background:
+        radial-gradient(800px 500px at 50% 30%, var(--glowCold), transparent 55%),
+        radial-gradient(700px 450px at 50% 80%, rgba(255,255,255,.05), transparent 60%);
     }
     .pulse.show{
       opacity:1;
       transform:scale(1);
       filter: blur(1px);
     }
-    .pulse.cold{
-      background:
-        radial-gradient(800px 500px at 50% 30%, var(--glow2), transparent 55%),
-        radial-gradient(700px 450px at 50% 80%, rgba(255,255,255,.05), transparent 60%);
+
+    /* POPUP LAYER (MemeTrash-like) */
+    .popupLayer{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:1;
     }
 
+    .pop{
+      position:absolute;
+      max-width:min(320px, 76vw);
+      padding:10px 12px;
+      border-radius:14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 45px rgba(0,0,0,.55);
+      color: rgba(255,255,255,.92);
+      backdrop-filter: blur(6px);
+      transform: translate(-50%, -50%) scale(.85) rotate(var(--rot));
+      opacity:0;
+      animation: popInOut 3.2s ease forwards;
+      will-change: transform, opacity;
+    }
+    .pop .tag{
+      display:flex; align-items:center; gap:8px;
+      font-size:12px; color: rgba(255,255,255,.78);
+      margin-bottom:6px;
+    }
+    .pill{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--hot);
+      box-shadow: 0 0 14px rgba(255,154,60,.35);
+    }
+    .dot.cold{
+      background: var(--cold);
+      box-shadow: 0 0 14px rgba(106,168,255,.35);
+    }
+    .pop .txt{
+      font-size:14px;
+      line-height:1.35;
+    }
+
+    @keyframes popInOut{
+      0%   { opacity:0; transform: translate(-50%,-50%) scale(.82) rotate(var(--rot)); }
+      12%  { opacity:1; transform: translate(-50%,-50%) scale(1.00) rotate(var(--rot)); }
+      70%  { opacity:1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.98) rotate(var(--rot)); }
+      100% { opacity:0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.94) rotate(var(--rot)); }
+    }
+
+    /* MAIN CARD */
     .wrap{
       width:min(760px, 92vw);
       background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
@@ -70,6 +126,7 @@
       border-radius:18px;
       padding:18px 18px 22px;
       position:relative;
+      z-index:2; /* above popups */
     }
 
     .topbar{
@@ -87,13 +144,6 @@
       user-select:none;
     }
 
-    .toggle{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      user-select:none;
-    }
-
     .iconbtn{
       border:1px solid rgba(255,255,255,.12);
       background: rgba(0,0,0,.25);
@@ -102,6 +152,7 @@
       padding:10px 12px;
       cursor:pointer;
       font-size:16px;
+      user-select:none;
     }
     .iconbtn:hover{ background: rgba(0,0,0,.35); }
 
@@ -176,27 +227,39 @@
       padding:6px 10px;
       border-radius:999px;
     }
-    .dot{
+    .modeDot{
       width:10px; height:10px; border-radius:50%;
       background: var(--hot);
       box-shadow: 0 0 14px rgba(255,154,60,.35);
     }
-    .dot.cold{
+    .modeDot.cold{
       background: var(--cold);
       box-shadow: 0 0 14px rgba(106,168,255,.35);
+    }
+
+    .lock{
+      font-size:16px;
+      line-height:1.5;
+      color: rgba(255,255,255,.92);
+    }
+    .lock .small2{
+      margin-top:10px;
+      font-size:13px;
+      color: var(--muted);
     }
   </style>
 </head>
 
 <body>
   <div class="pulse" id="pulse"></div>
+  <div class="popupLayer" id="popupLayer"></div>
 
   <div class="wrap" id="wrap">
     <div class="topbar">
       <div class="brand">BET / SCOMMETTI</div>
-      <div class="toggle">
+      <div style="display:flex; gap:10px; align-items:center;">
         <span class="modeTag" id="modeTag" style="display:none;">
-          <span class="dot" id="modeDot"></span>
+          <span class="modeDot" id="modeDot"></span>
           <span id="modeLabel">Modalità</span>
         </span>
         <button class="iconbtn" id="soundBtn" type="button" aria-label="Audio on/off">🔊</button>
@@ -212,7 +275,6 @@
         Altre ti faranno sentire qualcosa.<br>
         Altre non ti faranno niente.<br>
         Altre potrebbero lasciarti basito.<br><br>
-        L’umorismo non è uguale per tutti.<br>
         Puoi fermarti quando vuoi.<br>
         Oppure continuare.
       </div>
@@ -233,72 +295,12 @@
 
 <script>
 /* ===========================
-   1) CONTENUTO (100+100)
+   CONTENUTO (espandibile)
    =========================== */
 const RIDI = [
   "Non sei in ritardo. Sei nel punto in cui la tua scusa preferita smette di funzionare.",
   "Procrastini con dignità: la fai sembrare strategia.",
   "Hai così tante idee che la tua lista cose-da-fare ha bisogno di una terapia.",
-  "Ti stressi per cose che non esistono ancora. Visionario.",
-  "La tua disciplina è come il Wi-Fi: va e viene, ma ci credi sempre.",
-  "Ogni volta che dici “solo un attimo”, passa un’era geologica.",
-  "Non sei pigro: stai solo caricando… al 3%.",
-  "Hai due modalità: “tutto” e “niente”. Mai “normale”.",
-  "Il tuo piano A è ottimo. È il piano “fare” che fa il timido.",
-  "Sei bravissimo a iniziare. È la seconda metà che ti ghosta.",
-  "Tu non fai multitasking: fai multistress.",
-  "La tua mente corre. Tu la insegui con le ciabatte.",
-  "Quando ti rilassi, ti senti in colpa. Geniale.",
-  "Hai un talento: trasformare un minuto in un problema da tre ore.",
-  "Il tuo “domani” è un posto molto affollato.",
-  "Se l’ansia pagasse l’affitto, avresti tre case.",
-  "Sei più severo con te di quanto lo sarebbe un nemico serio.",
-  "Ti serve meno controllo e più “ok, ci provo”.",
-  "Hai una voce in testa che commenta tutto. Mettila in muto.",
-  "Tu vuoi certezze. La vita ti manda aggiornamenti senza changelog.",
-  "Non ti manca motivazione. Ti manca pace.",
-  "Se essere “in progress” fosse un lavoro, saresti CEO.",
-  "Hai la capacità di fare del caos un metodo. A volte.",
-  "Ti tratti come un progetto da aggiustare. E poi ti stupisci se sei stanco.",
-  "La tua costanza: apri 18 tab e chiudi la giornata.",
-  "Ogni tanto ti serve solo un reset. Non una rivoluzione.",
-  "Sei uno che parte lento. Poi parte. E lì la gente si spaventa.",
-  "Ti giudichi mentre stai facendo. È come correre con un freno a mano.",
-  "A volte sei così serio che persino il caffè ti guarda male.",
-  "Il tuo problema non è partire: è smettere di giudicarti mentre parti.",
-  "Hai l’ansia da prestazione anche quando non ti guarda nessuno.",
-  "Sei stanco? No: sei in modalità “resistenza” da troppo.",
-  "Hai una relazione tossica con la perfezione: vi lasciate e vi riscrivete.",
-  "Quando dici “mi organizzo”, qualcuno lassù ride.",
-  "Non è che sei confuso: è che vedi troppe possibilità insieme.",
-  "Tu non perdi tempo: lo collezioni.",
-  "La cosa più costante nella tua vita? Il “dai, domani”.",
-  "Se ti dessero un euro per ogni “devo”, saresti ricco e comunque stressato.",
-  "Il tuo superpotere: pensare a tutto. Il tuo nemico: fare una cosa.",
-  "Sei bravo. È che non ti fai mai il complimento giusto.",
-  "Non devi diventare migliore. Devi smettere di trattarti come un guasto.",
-  "A volte ti manca solo il permesso di essere umano.",
-  "Quando non ti giudichi, diventi leggero. E lì scappa la risata.",
-  "La tua energia sociale: 100% o 1%. Mai 42%.",
-  "Hai il talento di trasformare una notifica in un film.",
-  "La tua produttività oggi? Altissima… nei pensieri.",
-  "Il problema non è che non riesci: è che vuoi farlo perfetto al primo colpo.",
-  "Ti dai obiettivi enormi e poi ti rimproveri perché respiri.",
-  "Tu vuoi finire tutto. La vita vuole che tu viva anche nel mezzo.",
-  "Hai bisogno di una pausa dalla tua testa.",
-  "Il tuo cervello fa brainstorming anche quando vorresti dormire.",
-  "A volte ti serve solo scegliere, non capire tutto.",
-  "Non sei indeciso: sei troppo rispettoso di ogni opzione.",
-  "Il tuo “non è abbastanza” è diventato un’abitudine. Non è verità.",
-  "Quando smetti di dimostrare, respiri. E ridi.",
-  "Non ti serve una svolta: ti serve smettere di prenderti a schiaffi.",
-  "Tu non vuoi un tutorial. Vuoi un attimo di silenzio.",
-  "Non è pigrizia: è sovraccarico con un cappotto di colpa.",
-  "Hai una mente veloce con un corpo che chiede tregua. Pareggio.",
-  "Ogni volta che dici “solo un’altra cosa”, ne nascono cinque.",
-  "A volte ti basta premere un tasto e basta.",
-  "La tua forza è reale. Il tuo metro è crudele.",
-  "Sei stanco di dimostrare. È un ottimo inizio.",
   "Non scorrere. Scommetti.",
   "Qui non si risolve niente: si respira un attimo."
 ];
@@ -307,86 +309,59 @@ const PIANGI = [
   "Non fa male cadere. Fa male restare in piedi quando dentro sei già a pezzi.",
   "Ti consumi non per il lavoro, ma per il dubbio che tutto questo stia passando senza peso.",
   "Non è il fallimento che ti spaventa. È accorgerti tardi che eri già dentro.",
-  "La stanchezza peggiore è quella che non puoi raccontare senza sembrare esagerato.",
-  "A volte non serve una soluzione. Serve che qualcuno non ti riduca a “dai, passa”.",
-  "Il punto non è che ti manca tempo. È che ti manca respiro dentro al tempo.",
-  "Ti senti in colpa anche quando ti fermi. Come se riposare fosse un debito.",
-  "Ti pesa non ciò che fai, ma ciò che senti mentre lo fai.",
-  "Non ti fa male un no. Ti fa male il silenzio che sembra un giudizio.",
-  "La parte dura è sembrare ok quando dentro stai solo reggendo.",
-  "Non è tristezza: è saturazione.",
-  "Sei stanco di essere forte nel modo sbagliato.",
-  "Ti spaventa l’idea di aver dato tanto… e non essere stato visto.",
-  "Non ti manca la strada: ti manca la conferma che valga il viaggio.",
-  "A volte ti senti lento. In realtà sei solo pieno.",
-  "Hai paura di “sprecarla”, la vita. E per questo non la vivi mai tranquillo.",
-  "Non è che non riesci. È che ti sei stancato di reggere tutto da solo.",
-  "Ti fa male l’idea che il meglio possa essere già passato mentre eri occupato a resistere.",
-  "Non sei fragile. Sei esaurito da troppo tempo senza accorgertene.",
-  "Ti stai chiedendo se conta. È lì che tremi.",
-  "Quando ti fermi, senti tutto. E allora vorresti ripartire subito.",
-  "Non vuoi attenzione. Vuoi riconoscimento.",
-  "La fatica vera è non poter mollare mai la presa.",
-  "Ti spaventa l’idea di arrivare in fondo e non sentirti diverso.",
-  "A volte vorresti solo che il mondo smettesse di chiederti “come va”.",
-  "Ti pesa l’obbligo di essere sempre “a posto”.",
-  "Hai imparato a sorridere in anticipo, per non dover spiegare dopo.",
-  "Ti manca un posto dove non devi dimostrare niente.",
-  "Ti fa male la distanza tra ciò che senti e ciò che riesci a dire.",
-  "Non è che ti arrendi. È che ti stai proteggendo.",
-  "A volte non vuoi cambiare. Vuoi riposare senza vergogna.",
-  "Hai paura che nessuno capisca quanto sei stanco. E magari è vero.",
-  "Ti fa paura il tempo che se ne va mentre ci pensi.",
-  "Ti sei tenuto in piedi così tanto che ora non sai più come ci si siede.",
-  "Ti fa male l’idea di essere “troppo” per chi vive spento.",
-  "Non è che non sei felice. È che non ti concedi di esserlo.",
-  "A volte ti manca solo una cosa: essere accolto come sei, adesso.",
-  "Non ti serve una vittoria. Ti serve pace.",
-  "Ti manca una prova che il tempo non ti sta scappando di mano.",
-  "Non è che non ti ami. È che non ti lasci in pace.",
-  "A volte piangi perché finalmente smetti di trattenere.",
   "Non è debolezza. È la tua umanità che bussa.",
   "Se oggi ti commuovi, non è perché sei rotto. È perché sei vivo."
 ];
 
 /* ===========================
-   2) STATO + RANDOM NO-REPEAT
+   POPUP COPY “SERIA” (MemeTrash vibe)
+   =========================== */
+const POP_RIDI = [
+  "Ok. Respira. Adesso è solo un click.",
+  "Questo è un colpo, non una seduta.",
+  "Se ridi: bene. Se no: va bene lo stesso.",
+  "Non devi capirla. Devi sentirla o ignorarla.",
+  "Il tuo cervello sta già commentando: lascialo parlare."
+];
+
+const POP_PIANGI = [
+  "Non serve spiegare. Basta restare.",
+  "Se ti prende: è normale.",
+  "Non devi risolvere niente adesso.",
+  "Se non senti nulla: ok. Anche quello è un dato.",
+  "A volte basta una frase per abbassare il rumore."
+];
+
+const POP_NEUTRE = [
+  "Modalità: un colpo e via.",
+  "Zero feed. Zero scrolling.",
+  "Stop quando vuoi.",
+  "Scommetti che almeno una ti ferma?",
+  "Qui non si vince: si sente (o si ride)."
+];
+
+/* ===========================
+   CONFIG: BLOCCO GIORNALIERO
+   =========================== */
+const DAILY_LIMIT = 10; // 10 per modalità (10 😂 + 10 😢)
+
+/* ===========================
+   STATO
    =========================== */
 let deck = { ridi: [], piangi: [] };
 let idx  = { ridi: 0,  piangi: 0 };
-let mode = null;           // "ridi" | "piangi"
+let mode = null;
 let soundOn = true;
-let sessionCount = 0;      // quante frasi viste in questa sessione (per micro-bar)
 
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  return a;
-}
-
-function ensureDeck(tipo){
-  const list = (tipo==="ridi") ? RIDI : PIANGI;
-  if(!deck[tipo].length || idx[tipo] >= deck[tipo].length){
-    deck[tipo] = shuffle(list.map((_,i)=>i));
-    idx[tipo] = 0;
-  }
-}
-
-function nextPhrase(tipo){
-  ensureDeck(tipo);
-  const list = (tipo==="ridi") ? RIDI : PIANGI;
-  const i = deck[tipo][idx[tipo]];
-  idx[tipo] += 1;
-  return list[i];
-}
+let sessionCount = 0;
+let streak = 0;
 
 /* ===========================
-   3) UI: glow + progress + animazioni
+   UI ELEMENTS
    =========================== */
 const pulse = document.getElementById("pulse");
+const popupLayer = document.getElementById("popupLayer");
+
 const textEl = document.getElementById("text");
 const homeButtons = document.getElementById("homeButtons");
 const phraseButtons = document.getElementById("phraseButtons");
@@ -401,18 +376,28 @@ const modeDot = document.getElementById("modeDot");
 const modeLabel = document.getElementById("modeLabel");
 const hint = document.getElementById("hint");
 
-function setModeUI(tipo){
-  modeTag.style.display = "inline-flex";
-  if(tipo === "ridi"){
-    modeDot.classList.remove("cold");
-    modeLabel.textContent = "😂 RIDI";
-    btnSwitch.textContent = "😢";
-    pulse.classList.remove("cold");
-  }else{
-    modeDot.classList.add("cold");
-    modeLabel.textContent = "😢 PIANGI";
-    btnSwitch.textContent = "😂";
-    pulse.classList.add("cold");
+/* ===========================
+   HELPERS
+   =========================== */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;");
+}
+
+function track(name){
+  if (window.umami && typeof window.umami.track === "function") {
+    window.umami.track(name);
   }
 }
 
@@ -423,39 +408,50 @@ function flash(){
 
 function setText(newText){
   textEl.classList.remove("fadeIn");
-  void textEl.offsetWidth; // restart animation
+  void textEl.offsetWidth;
   textEl.innerHTML = `<div class="fadeIn">${escapeHtml(newText)}</div>`;
 }
 
-function escapeHtml(s){
-  return String(s ?? "")
-    .replaceAll("&","&amp;")
-    .replaceAll("<","&lt;")
-    .replaceAll(">","&gt;");
-}
-
 function updateProgress(){
-  // micro-bar: cresce fino a 100 in ~20 step poi resetta (non è un “contatore” esplicito)
   const cycle = 20;
   const pct = ((sessionCount % cycle) / cycle) * 100;
   bar.style.width = pct.toFixed(1) + "%";
 }
 
+function setModeUI(tipo){
+  modeTag.style.display = "inline-flex";
+  if(tipo === "ridi"){
+    modeDot.classList.remove("cold");
+    modeLabel.textContent = "😂 RIDI";
+    btnSwitch.textContent = "😢";
+    pulse.classList.remove("cold");
+  } else {
+    modeDot.classList.add("cold");
+    modeLabel.textContent = "😢 PIANGI";
+    btnSwitch.textContent = "😂";
+    pulse.classList.add("cold");
+  }
+}
+
 /* ===========================
-   4) SUONI GENERATI (WebAudio)
+   VIBRAZIONE
+   =========================== */
+function vibrate(ms){
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+/* ===========================
+   AUDIO GENERATIVO
    =========================== */
 let audioCtx = null;
-
 function ensureAudio(){
   if(!audioCtx){
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
   if(audioCtx.state === "suspended"){
-    // su iOS/Safari serve gesto utente: lo chiamiamo sempre dopo click
     audioCtx.resume().catch(()=>{});
   }
 }
-
 function beep({freq=440, dur=0.08, type="sine", vol=0.06} = {}){
   if(!soundOn) return;
   try{
@@ -467,7 +463,6 @@ function beep({freq=440, dur=0.08, type="sine", vol=0.06} = {}){
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
 
-    // envelope veloce (anti “click”)
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -481,52 +476,188 @@ function beep({freq=440, dur=0.08, type="sine", vol=0.06} = {}){
 }
 
 function playTap(){
-  // click neutro
   beep({freq: 520, dur: 0.05, type:"triangle", vol:0.04});
 }
-
 function playRidi(){
-  // due note “su”
   beep({freq: 660, dur: 0.07, type:"sine", vol:0.06});
   setTimeout(()=>beep({freq: 880, dur: 0.07, type:"sine", vol:0.055}), 70);
 }
-
 function playPiangi(){
-  // due note “giù” morbide
   beep({freq: 330, dur: 0.10, type:"sine", vol:0.055});
   setTimeout(()=>beep({freq: 247, dur: 0.11, type:"sine", vol:0.050}), 85);
 }
+function playCombo(){
+  beep({freq: 740, dur: 0.06, type:"sine", vol:0.05});
+  setTimeout(()=>beep({freq: 932, dur: 0.06, type:"sine", vol:0.05}), 70);
+  setTimeout(()=>beep({freq: 1175, dur: 0.07, type:"sine", vol:0.045}), 140);
+}
 
 /* ===========================
-   5) TRACK (Umami opzionale)
+   DECK NO-REPEAT
    =========================== */
-function track(name){
-  if (window.umami && typeof window.umami.track === "function") {
-    window.umami.track(name);
+function ensureDeck(tipo){
+  const list = (tipo==="ridi") ? RIDI : PIANGI;
+  if(!deck[tipo].length || idx[tipo] >= deck[tipo].length){
+    deck[tipo] = shuffle(list.map((_,i)=>i));
+    idx[tipo] = 0;
+  }
+}
+function nextPhrase(tipo){
+  ensureDeck(tipo);
+  const list = (tipo==="ridi") ? RIDI : PIANGI;
+  const i = deck[tipo][idx[tipo]];
+  idx[tipo] += 1;
+  return list[i];
+}
+
+/* ===========================
+   BLOCCO 10 AL GIORNO
+   =========================== */
+function todayKey(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+function getDailyCount(tipo){
+  const key = `daily_${todayKey()}_${tipo}`;
+  return parseInt(localStorage.getItem(key) || "0", 10);
+}
+function incDailyCount(tipo){
+  const key = `daily_${todayKey()}_${tipo}`;
+  const val = getDailyCount(tipo) + 1;
+  localStorage.setItem(key, String(val));
+  return val;
+}
+function isLocked(tipo){
+  return getDailyCount(tipo) >= DAILY_LIMIT;
+}
+function showLocked(tipo){
+  const emoji = (tipo==="ridi") ? "😂" : "😢";
+  setModeUI(tipo);
+  homeButtons.style.display = "none";
+  phraseButtons.style.display = "none";
+  hint.textContent = "Fine per oggi.";
+
+  setText(`Stop. Hai finito le ${DAILY_LIMIT} frasi di oggi ${emoji}. Torna domani.`);
+  spawnPopup("Limit raggiunto", `Oggi basta. Domani si resetta.`, tipo, true);
+
+  textEl.insertAdjacentHTML("beforeend", `
+    <div style="margin-top:14px;">
+      <button class="btn" id="btnHome" type="button">Home</button>
+    </div>
+  `);
+  document.getElementById("btnHome").onclick = ()=>{
+    vibrate(12);
+    playTap();
+    showHome();
+  };
+}
+
+/* ===========================
+   POPUPS (MemeTrash style, seri)
+   =========================== */
+function rand(min, max){ return Math.random() * (max-min) + min; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function spawnPopup(title, msg, tipo = null, force = false){
+  // riduciamo spam: 1 popup sempre sul cambio frase, e ogni tanto uno extra
+  // force=true per lock ecc.
+  if(!force && Math.random() < 0.22) return;
+
+  const pop = document.createElement("div");
+  pop.className = "pop";
+
+  const x = rand(12, 88); // percent
+  const y = rand(16, 78);
+  const rot = rand(-6, 6).toFixed(2) + "deg";
+  const dx = rand(-40, 40).toFixed(0) + "px";
+  const dy = rand(-18, 18).toFixed(0) + "px";
+
+  pop.style.left = x + "%";
+  pop.style.top  = y + "%";
+  pop.style.setProperty("--rot", rot);
+  pop.style.setProperty("--dx", dx);
+  pop.style.setProperty("--dy", dy);
+
+  const dotClass = (tipo==="piangi") ? "dot cold" : "dot";
+  const pill = (tipo==="piangi") ? "😢" : (tipo==="ridi") ? "😂" : "BET";
+  const safeTitle = escapeHtml(title);
+  const safeMsg = escapeHtml(msg);
+
+  pop.innerHTML = `
+    <div class="tag">
+      <span class="${dotClass}"></span>
+      <span class="pill">${pill}</span>
+      <span style="opacity:.85;">${safeTitle}</span>
+    </div>
+    <div class="txt">${safeMsg}</div>
+  `;
+
+  popupLayer.appendChild(pop);
+  setTimeout(()=>pop.remove(), 3400);
+}
+
+function popForAction(tipo, action){
+  // action: "start" | "next" | "switch"
+  const poolMode = (tipo==="ridi") ? POP_RIDI : POP_PIANGI;
+
+  // 1 popup neutro “sottofondo”
+  if(Math.random() < 0.75){
+    spawnPopup("Nota", pick(POP_NEUTRE), tipo);
+  }
+  // 1 popup mirato “serio”
+  if(action === "start"){
+    spawnPopup("Inizio", pick(poolMode), tipo, true);
+  }else if(action === "switch"){
+    spawnPopup("Cambio", pick(poolMode), tipo, true);
+  }else{
+    spawnPopup("Ok", pick(poolMode), tipo);
   }
 }
 
 /* ===========================
-   6) FLOW
+   FLOW
    =========================== */
 function showHome(){
   mode = null;
+  streak = 0;
+  sessionCount = 0;
+  updateProgress();
+
   modeTag.style.display = "none";
   homeButtons.style.display = "flex";
   phraseButtons.style.display = "none";
   hint.textContent = "Modalità “un colpo e via”.";
-  // non resetto deck: così rimane “non ripetere” anche se torni home
+  setText(
+    "Qui dentro ci sono solo frasi.\n\nAlcune ti faranno ridere.\nAltre ti faranno sentire qualcosa.\nAltre non ti faranno niente.\nAltre potrebbero lasciarti basito.\n\nPuoi fermarti quando vuoi.\nOppure continuare."
+  );
+
+  spawnPopup("Benvenuto", "Scegli una modalità. Poi basta un click.", null, true);
 }
 
 function start(tipo){
+  vibrate(18);
+  playTap();
+
+  if (isLocked(tipo)) {
+    track("locked_" + tipo);
+    showLocked(tipo);
+    return;
+  }
+
   mode = tipo;
+  streak = 0;
   sessionCount = 0;
   updateProgress();
   setModeUI(tipo);
 
   homeButtons.style.display = "none";
   phraseButtons.style.display = "flex";
-  hint.textContent = "Puoi fermarti quando vuoi.";
+  hint.textContent = `Hai ${DAILY_LIMIT - getDailyCount(tipo)} frasi rimaste oggi.`;
+
+  incDailyCount(tipo);
 
   const phrase = nextPhrase(tipo);
   setText(phrase);
@@ -534,10 +665,21 @@ function start(tipo){
 
   track("start_" + tipo);
   if(tipo==="ridi") playRidi(); else playPiangi();
+
+  popForAction(tipo, "start");
 }
 
 function next(){
   if(!mode) return;
+
+  if (isLocked(mode)) {
+    track("locked_" + mode);
+    showLocked(mode);
+    return;
+  }
+
+  incDailyCount(mode);
+
   sessionCount++;
   updateProgress();
 
@@ -546,18 +688,36 @@ function next(){
   flash();
 
   track("next_" + mode);
-  playTap();
+
+  streak++;
+  vibrate(12);
+
+  if (streak > 0 && streak % 3 === 0) {
+    playCombo();
+    track("combo_3");
+    vibrate([20, 30, 20]);
+    spawnPopup("Combo x3", "Ok. Adesso stai andando avanti davvero.", mode, true);
+  } else {
+    playTap();
+  }
+
+  hint.textContent = `Hai ${Math.max(0, DAILY_LIMIT - getDailyCount(mode))} frasi rimaste oggi.`;
+  popForAction(mode, "next");
 }
 
 function switchMode(){
   if(!mode) return;
+  streak = 0;
   const other = (mode==="ridi") ? "piangi" : "ridi";
   track("switch_" + other);
+  vibrate(16);
+  playTap();
+  popForAction(other, "switch");
   start(other);
 }
 
 /* ===========================
-   7) EVENTI
+   EVENTI
    =========================== */
 btnRidi.addEventListener("click", ()=> start("ridi"));
 btnPiangi.addEventListener("click", ()=> start("piangi"));
@@ -567,13 +727,14 @@ btnSwitch.addEventListener("click", ()=> switchMode());
 soundBtn.addEventListener("click", ()=>{
   soundOn = !soundOn;
   soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  vibrate(10);
   playTap();
+  spawnPopup("Audio", soundOn ? "Suoni ON" : "Suoni OFF", mode, true);
 });
 
-/* ===========================
-   8) INIT
-   =========================== */
+/* INIT */
 track("view_home");
+showHome();
 </script>
 </body>
 </html>
